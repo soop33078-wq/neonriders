@@ -1,0 +1,442 @@
+:root {
+  --neon-cyan: #00ffff;
+  --neon-magenta: #ff00ff;
+  --neon-gold: #ffd700;
+  --void-color: #8a2be2;
+  --bg-dark: #0a0a10;
+  
+  --fortnite-hp: #32cd32;
+  --fortnite-shield: #00bfff;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  font-family: 'Courier New', Courier, monospace;
+}
+
+#gameCanvas {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+#minimapCanvas {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 200px;
+    height: 200px;
+    background-color: rgba(10, 10, 16, 0.7);
+    border: 2px solid var(--neon-cyan);
+    border-radius: 10px;
+    box-shadow: 0 0 10px var(--neon-cyan);
+    z-index: 10;
+}
+
+/* UI LAYER */
+#ui-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+  display: none; /* hidden by default until game starts */
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30px;
+  box-sizing: border-box;
+}
+
+.top-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#weapon-display {
+  color: var(--neon-cyan);
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 0 10px var(--neon-cyan);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+#overheat-container {
+  width: 300px;
+  height: 15px;
+  border: 1px solid var(--neon-magenta);
+  background-color: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 5px var(--neon-magenta);
+}
+
+#overheat-bar {
+  width: 0%;
+  height: 100%;
+  background-color: var(--neon-magenta);
+  transition: width 0.1s linear, background-color 0.3s;
+}
+
+.overheated { background-color: red !important; box-shadow: 0 0 15px red !important; }
+
+/* HEALTH AND SHIELD BARS */
+#status-bars {
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.status-bg {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bar-outer {
+    width: 250px;
+    height: 25px;
+    background-color: rgba(50, 50, 50, 0.8);
+    border: 2px solid #555;
+    transform: skewX(-15deg);
+    overflow: hidden;
+}
+
+.bar-inner {
+    width: 100%;
+    height: 100%;
+    transition: width 0.2s ease-in-out;
+}
+
+.shield { background-color: var(--fortnite-shield); box-shadow: 0 0 10px var(--fortnite-shield); }
+.health { background-color: var(--fortnite-hp); box-shadow: 0 0 10px var(--fortnite-hp); }
+
+.status-numbers {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #000;
+}
+
+/* LOBBY SCREENS */
+#lobby-screen, #paint-screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle, #252535 0%, #0d0d16 100%);
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#lobby-screen.active, #paint-screen.active {
+    display: flex;
+}
+
+.glitch {
+    font-size: 80px;
+    color: white;
+    text-shadow: 0 0 10px var(--neon-cyan), 5px 5px 0px var(--neon-magenta);
+    margin-bottom: 0;
+}
+
+.sub-logo {
+    color: var(--neon-gold);
+    margin-top: 0;
+    margin-bottom: 50px;
+    letter-spacing: 5px;
+}
+
+.lobby-buttons {
+    display: flex; flex-direction: column; gap: 20px;
+}
+
+button {
+    background: transparent;
+    border: 2px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 15px 40px;
+    font-size: 20px;
+    font-family: inherit;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: var(--neon-cyan);
+    color: black;
+    box-shadow: 0 0 20px var(--neon-cyan);
+}
+
+#btn-duos {
+    border-color: var(--neon-magenta); color: var(--neon-magenta);
+}
+#btn-duos:hover { background: var(--neon-magenta); color: black; box-shadow: 0 0 20px var(--neon-magenta); }
+
+#btn-bot-dev {
+    border-color: var(--void-color); color: var(--void-color);
+}
+#btn-bot-dev:hover { background: var(--void-color); color: white; box-shadow: 0 0 20px var(--void-color); }
+
+#btn-paint {
+    border-color: var(--neon-gold); color: var(--neon-gold);
+}
+#btn-paint:hover { background: var(--neon-gold); color: black; box-shadow: 0 0 20px var(--neon-gold); }
+
+#matchmaking-status {
+    margin-top: 30px;
+    color: white;
+    font-size: 18px;
+    min-height: 20px;
+}
+
+/* LOBBY GUIDE (RIGHT SIDE) */
+#lobby-guide {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 350px;
+    background: rgba(10, 10, 20, 0.6);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 30px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.guide-section h3 {
+    margin: 0 0 15px 0;
+    color: var(--neon-cyan);
+    font-size: 14px;
+    letter-spacing: 5px;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+    padding-bottom: 5px;
+}
+
+.guide-item {
+    color: white;
+    font-size: 14px;
+    margin-bottom: 15px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.guide-item span {
+    font-size: 24px;
+    min-width: 40px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.guide-item div {
+    flex-grow: 1;
+}
+
+/* PAINT AREA */
+.paint-area {
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+
+#paintCanvas {
+    background: #1a1a1a;
+    border: 2px solid white;
+    image-rendering: pixelated;
+    width: 300px; /* scaled up from 100x100 */
+    height: 300px;
+    cursor: crosshair;
+}
+
+.paint-tools {
+    display: flex; gap: 15px; align-items: center;
+}
+
+/* VICTORY OVERLAY */
+.overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 20, 0.9);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+}
+
+#victory-text {
+    font-size: 100px;
+    margin: 0;
+    color: var(--neon-gold);
+    text-shadow: 0 0 30px var(--neon-gold);
+    letter-spacing: 10px;
+    animation: pulse 2s infinite;
+}
+
+#stat-summary {
+    display: flex;
+    gap: 40px;
+    margin: 40px 0;
+}
+
+.end-stat {
+    display: flex;
+    flex-direction: column;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.end-stat span {
+    color: white;
+    font-size: 40px;
+    font-weight: bold;
+    text-shadow: 0 0 10px white;
+    margin-top: 5px;
+}
+
+#btn-return {
+    margin-top: 20px;
+}
+
+#player-count {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 5px white;
+    margin-bottom: 5px;
+    background: rgba(0,0,0,0.5);
+    padding: 5px 15px;
+    border-radius: 5px;
+    border-left: 3px solid var(--neon-cyan);
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.05); filter: brightness(1.5); }
+    100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* WEAPON HOTBAR */
+#weapon-hotbar {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+}
+
+.hotbar-slot {
+    width: 60px;
+    height: 60px;
+    background: rgba(20, 20, 30, 0.6);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.hotbar-slot::before {
+    content: attr(data-key);
+    position: absolute;
+    top: 5px;
+    left: 8px;
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: monospace;
+}
+
+.hotbar-slot.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--active-color);
+    box-shadow: 0 0 15px var(--active-color);
+    transform: scale(1.1) translateY(-10px);
+}
+
+.hotbar-slot span {
+    font-size: 24px;
+}
+
+/* SHOP STYLES */
+.lobby-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 20, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#shop-screen.active { display: flex; }
+
+.shop-grid {
+    display: flex;
+    gap: 30px;
+    margin: 40px 0;
+}
+
+.shop-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 30px;
+    border-radius: 20px;
+    width: 200px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.shop-item:hover { transform: translateY(-10px); background: rgba(255, 255, 255, 0.1); }
+
+.item-icon { font-size: 50px; margin-bottom: 20px; }
+
+.buy-btn {
+    background: var(--neon-gold);
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.buy-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px var(--neon-gold); }
+
+#trophy-display {
+    font-size: 24px;
+    color: var(--neon-gold);
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+
